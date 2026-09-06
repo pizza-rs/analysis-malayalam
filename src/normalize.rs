@@ -8,7 +8,8 @@
 use alloc::borrow::Cow;
 use alloc::string::String;
 use alloc::vec::Vec;
-use pizza_engine::analysis::{Token, TokenFilter};
+use pizza_engine::analysis::Token;
+use pizza_engine::analysis::TokenFilter;
 
 /// Malayalam-specific normalization filter.
 ///
@@ -43,7 +44,7 @@ impl TokenFilter for MalayalamNormalizationFilter {
             let cp = c as u32;
             (0x0D66..=0x0D6F).contains(&cp) // Malayalam digits
                 || (0x0D7A..=0x0D7E).contains(&cp) // Chillu letters
-                || (0x200B..=0x200D).contains(&cp)  // Zero-width chars
+                || (0x200B..=0x200D).contains(&cp) // Zero-width chars
         });
 
         if !needs_work {
@@ -66,27 +67,32 @@ impl TokenFilter for MalayalamNormalizationFilter {
                     changed = true;
                 }
                 // Chillu letters → consonant + virama (chandrakkala U+0D4D)
-                0x0D7A => { // ൺ → ണ + ്
+                0x0D7A => {
+                    // ൺ → ണ + ്
                     result.push('\u{0D23}');
                     result.push('\u{0D4D}');
                     changed = true;
                 }
-                0x0D7B => { // ൻ → ന + ്
+                0x0D7B => {
+                    // ൻ → ന + ്
                     result.push('\u{0D28}');
                     result.push('\u{0D4D}');
                     changed = true;
                 }
-                0x0D7C => { // ർ → ര + ്
+                0x0D7C => {
+                    // ർ → ര + ്
                     result.push('\u{0D30}');
                     result.push('\u{0D4D}');
                     changed = true;
                 }
-                0x0D7D => { // ൽ → ല + ്
+                0x0D7D => {
+                    // ൽ → ല + ്
                     result.push('\u{0D32}');
                     result.push('\u{0D4D}');
                     changed = true;
                 }
-                0x0D7E => { // ൾ → ള + ്
+                0x0D7E => {
+                    // ൾ → ള + ്
                     result.push('\u{0D33}');
                     result.push('\u{0D4D}');
                     changed = true;
@@ -139,8 +145,8 @@ mod tests {
         let filter = MalayalamNormalizationFilter::new();
         // അവൻ with atomic chillu → should normalize
         let mut token = make_token("അവൻ"); // ൻ = U+0D7B, not ന + ്
-        // Wait, "ൻ" is U+0D7B — but standard keyboard often produces ന + ്
-        // Let's test with explicit chillu:
+                                           // Wait, "ൻ" is U+0D7B — but standard keyboard often produces ന + ്
+                                           // Let's test with explicit chillu:
         let mut token2 = make_token("അവ\u{0D7B}");
         filter.filter(&mut token2);
         assert!(token2.term.as_ref().contains('\u{0D4D}'));
